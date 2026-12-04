@@ -1,4 +1,7 @@
 # TERRAFORM
 *.tfstate
-*.tfstate.backup
+*.tfstate.*
 .terraform/
+*.tfvars
+*.tfvars.json
+crash.log
