@@ -192,5 +192,61 @@ resource "azurerm_container_group" "aci" {
       GF_SECURITY_ADMIN_USER     = "admin"
       GF_SECURITY_ADMIN_PASSWORD = "admin"
     }
+
+    # 9.1. Configura o Prometheus automaticamente como Data Source
+    volume {
+      name       = "grafana-datasources"
+      mount_path = "/etc/grafana/provisioning/datasources"
+      read_only  = true
+
+      secret = {
+        "datasource.yml" = base64encode(<<-EOF
+              apiVersion: 1
+              datasources:
+                - name: Prometheus
+                  type: prometheus
+                  uid: prometheus
+                  access: proxy
+                  url: http://localhost:9090
+                  isDefault: true
+                  editable: true
+            EOF
+        )
+      }
+    }
+
+    # 9.2. Aponta ao Grafana qual pasta contém os JSONs de dashboard
+    volume {
+      name       = "grafana-dashboards-cfg"
+      mount_path = "/etc/grafana/provisioning/dashboards"
+      read_only  = true
+
+      secret = {
+        "dashboard.yml" = base64encode(<<-EOF
+              apiVersion: 1
+              providers:
+                - name: 'default'
+                  orgId: 1
+                  folder: ''
+                  type: file
+                  disableDeletion: false
+                  editable: true
+                  options:
+                    path: /var/lib/grafana/dashboards
+            EOF
+        )
+      }
+    }
+
+    # 9.3. Injeta o arquivo JSON do dashboard na pasta monitorada
+    volume {
+      name       = "grafana-dashboards-json"
+      mount_path = "/var/lib/grafana/dashboards"
+      read_only  = true
+
+      secret = {
+        "node-exporter.json" = filebase64("${path.module}/dashboards/node-exporter.json")
+      }
+    }
   }
 }
