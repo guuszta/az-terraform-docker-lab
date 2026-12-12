@@ -50,10 +50,6 @@ A infraestrutura provisiona uma rede virtual segmentada (`VNet`) composta por du
 
 * [Terraform](https://developer.hashicorp.com/terraform/downloads) instalado.
 * [Azure CLI](https://learn.microsoft.com/pt-br/cli/azure/install-azure-cli) autenticado (`az login`).
-* Provedor `Microsoft.ContainerInstance` registrado na assinatura da Azure:
-  ```bash
-  az provider register --namespace Microsoft.ContainerInstance
-  ```
 * Par de chaves SSH **RSA de 4096 bits** disponível localmente (`~/.ssh/id_rsa` e `~/.ssh/id_rsa.pub`). Caso ainda não possua:
   ```bash
   ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
